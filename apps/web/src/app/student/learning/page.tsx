@@ -81,6 +81,11 @@ export default function MyLearningPage() {
                     <Button asChild size="sm" variant="outline">
                       <Link href={`/student/courses/${enrollment.course.id}`}>Course details</Link>
                     </Button>
+                    <Button asChild size="sm" variant="outline">
+                      <Link href={`/student/learn/${enrollment.course.id}/activities`}>
+                        Quizzes & assignments
+                      </Link>
+                    </Button>
                   </div>
                 </CardContent>
               </Card>

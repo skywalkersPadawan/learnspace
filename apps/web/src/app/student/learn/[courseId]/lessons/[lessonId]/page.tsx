@@ -144,16 +144,21 @@ export default function LessonPlayerPage({
         subtitle={lessonData?.course.title ?? 'Course player'}
         nav={studentNav}
         header={
-          outlineQuery.data?.courseProgress ? (
-            <div className="w-full max-w-xs space-y-1">
-              <ProgressBar value={outlineQuery.data.courseProgress.percent} />
-              <p className="text-xs text-muted-foreground">
-                {outlineQuery.data.courseProgress.lessonsCompleted} /{' '}
-                {outlineQuery.data.courseProgress.lessonsTotal} lessons ·{' '}
-                {formatPercent(outlineQuery.data.courseProgress.percent)}
-              </p>
-            </div>
-          ) : null
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="outline" size="sm" asChild>
+              <Link href={`/student/learn/${courseId}/activities`}>Quizzes & assignments</Link>
+            </Button>
+            {outlineQuery.data?.courseProgress ? (
+              <div className="w-full max-w-xs space-y-1">
+                <ProgressBar value={outlineQuery.data.courseProgress.percent} />
+                <p className="text-xs text-muted-foreground">
+                  {outlineQuery.data.courseProgress.lessonsCompleted} /{' '}
+                  {outlineQuery.data.courseProgress.lessonsTotal} lessons ·{' '}
+                  {formatPercent(outlineQuery.data.courseProgress.percent)}
+                </p>
+              </div>
+            ) : null}
+          </div>
         }
       >
         {lessonQuery.isLoading || !lessonData ? (
