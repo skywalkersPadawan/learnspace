@@ -1,4 +1,10 @@
-import { PrismaClient, UserStatus } from '@prisma/client';
+import {
+  CourseDifficulty,
+  CourseStatus,
+  LessonType,
+  PrismaClient,
+  UserStatus,
+} from '@prisma/client';
 import * as argon2 from 'argon2';
 
 const prisma = new PrismaClient();
@@ -35,7 +41,14 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
     'reports.read',
     'settings.manage',
   ],
-  instructor: ['courses.read', 'enrollments.read', 'grades.write', 'grades.read', 'reports.read'],
+  instructor: [
+    'courses.manage',
+    'courses.read',
+    'enrollments.read',
+    'grades.write',
+    'grades.read',
+    'reports.read',
+  ],
   student: ['courses.read', 'learning.access', 'grades.read'],
 };
 
@@ -191,7 +204,7 @@ async function main() {
     roleOrgId: demoOrg.id,
   });
 
-  await ensureUser({
+  const studentUser = await ensureUser({
     email: 'student@apex.local',
     organizationId: demoOrg.id,
     firstName: 'Riley',
@@ -199,6 +212,184 @@ async function main() {
     roleId: studentRole.id,
     roleOrgId: demoOrg.id,
   });
+
+  const instructorUser = await prisma.user.findFirst({
+    where: { email: 'instructor@apex.local', organizationId: demoOrg.id },
+  });
+  if (instructorUser) {
+    const category = await prisma.courseCategory.upsert({
+      where: {
+        organizationId_slug: {
+          organizationId: demoOrg.id,
+          slug: 'web-development',
+        },
+      },
+      create: {
+        organizationId: demoOrg.id,
+        name: 'Web Development',
+        slug: 'web-development',
+      },
+      update: {},
+    });
+
+    const existingCourse = await prisma.course.findFirst({
+      where: {
+        organizationId: demoOrg.id,
+        slug: 'full-stack-web-development',
+      },
+    });
+
+    const course =
+      existingCourse ??
+      (await prisma.course.create({
+        data: {
+          organizationId: demoOrg.id,
+          categoryId: category.id,
+          instructorId: instructorUser.id,
+          title: 'Full Stack Web Development',
+          slug: 'full-stack-web-development',
+          description:
+            'A production-style pathway from HTML fundamentals through modern React applications, with hands-on labs and downloadable resources.',
+          difficulty: CourseDifficulty.intermediate,
+          durationMinutes: 1440,
+          objectives:
+            'Build responsive interfaces, write maintainable JavaScript, model APIs, and ship a React front end backed by real services.',
+          prerequisites: 'Basic computer literacy and curiosity about how websites work.',
+          status: CourseStatus.published,
+          enrollmentOpen: true,
+        },
+      }));
+
+    const sections = [
+      {
+        title: 'Introduction',
+        lessons: [
+          {
+            title: 'Welcome to LearnSpace',
+            description: 'How this institute course is structured and what you will build.',
+            type: LessonType.text,
+            body: 'LearnSpace courses combine lessons, assessments, and certificates. Follow each module in order and mark lessons complete as you go.',
+          },
+          {
+            title: 'Developer toolchain overview',
+            description: 'Editors, terminals, browsers, and package managers used in this track.',
+            type: LessonType.external,
+            externalUrl:
+              'https://developer.mozilla.org/en-US/docs/Learn/Tools_and_testing/Understanding_client-side_tools',
+          },
+        ],
+      },
+      {
+        title: 'HTML and CSS',
+        lessons: [
+          {
+            title: 'Semantic HTML foundations',
+            description: 'Structure documents with accessible, meaningful markup.',
+            type: LessonType.text,
+            body: 'Use landmarks like header, nav, main, and footer. Prefer semantic elements over generic divs whenever possible.',
+          },
+          {
+            title: 'Layout with modern CSS',
+            description: 'Flexbox and grid patterns for responsive education layouts.',
+            type: LessonType.text,
+            body: 'Combine flexbox for component alignment with CSS grid for page shells. Use minmax tracks to keep dashboards readable on tablets.',
+          },
+        ],
+      },
+      {
+        title: 'JavaScript',
+        lessons: [
+          {
+            title: 'Language essentials',
+            description: 'Values, functions, modules, and async workflows.',
+            type: LessonType.text,
+            body: 'Master const and let, arrow functions, array methods, and async/await before integrating APIs in later modules.',
+          },
+          {
+            title: 'Fetching data from APIs',
+            description: 'Call REST endpoints and render JSON safely in the browser.',
+            type: LessonType.text,
+            body: 'Wrap fetch calls in small API helpers, surface loading and error states, and never trust unvalidated input.',
+          },
+        ],
+      },
+      {
+        title: 'React',
+        lessons: [
+          {
+            title: 'Components and state',
+            description: 'Build composable UI with hooks and predictable data flow.',
+            type: LessonType.text,
+            body: 'Start with presentational components, add useState for local UI state, and lift shared state only when multiple children need it.',
+          },
+          {
+            title: 'Course project sprint',
+            description: 'Apply the stack to a portfolio-ready learning dashboard.',
+            type: LessonType.text,
+            body: 'Ship a student dashboard with progress widgets, course cards, and an authenticated lesson layout using the patterns from this course.',
+          },
+        ],
+      },
+    ];
+
+    for (let sIndex = 0; sIndex < sections.length; sIndex += 1) {
+      const sectionSpec = sections[sIndex];
+      let section = await prisma.courseSection.findFirst({
+        where: { courseId: course.id, position: sIndex },
+      });
+      if (!section) {
+        section = await prisma.courseSection.create({
+          data: {
+            courseId: course.id,
+            title: sectionSpec.title,
+            position: sIndex,
+          },
+        });
+      } else if (section.title !== sectionSpec.title) {
+        section = await prisma.courseSection.update({
+          where: { id: section.id },
+          data: { title: sectionSpec.title },
+        });
+      }
+
+      for (let lIndex = 0; lIndex < sectionSpec.lessons.length; lIndex += 1) {
+        const lessonSpec = sectionSpec.lessons[lIndex];
+        const existingLesson = await prisma.lesson.findFirst({
+          where: { sectionId: section.id, position: lIndex },
+        });
+        if (!existingLesson) {
+          await prisma.lesson.create({
+            data: {
+              sectionId: section.id,
+              courseId: course.id,
+              title: lessonSpec.title,
+              description: lessonSpec.description,
+              type: lessonSpec.type,
+              body: 'body' in lessonSpec ? lessonSpec.body : undefined,
+              externalUrl: 'externalUrl' in lessonSpec ? lessonSpec.externalUrl : undefined,
+              position: lIndex,
+            },
+          });
+        }
+      }
+    }
+
+    const enrollmentExists = await prisma.enrollment.findFirst({
+      where: { courseId: course.id, studentId: studentUser.id },
+    });
+    if (!enrollmentExists) {
+      await prisma.enrollment.create({
+        data: {
+          organizationId: demoOrg.id,
+          courseId: course.id,
+          studentId: studentUser.id,
+          status: 'active',
+          source: 'manual',
+          enrolledAt: new Date(),
+        },
+      });
+    }
+  }
 
   console.log('Seed complete. Demo password for all users: Demo1234!');
 }

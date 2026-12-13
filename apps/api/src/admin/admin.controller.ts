@@ -1,34 +1,22 @@
-import { Controller, Get, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { RequirePermissions } from '../common/decorators/permissions.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../auth/guards/permissions.guard';
-import { PrismaService } from '../prisma/prisma.service';
+import { JwtPayload } from '../auth/auth.types';
+import { AdminService } from './admin.service';
 
 @ApiTags('admin')
 @Controller('admin')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 @ApiBearerAuth()
 export class AdminController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly adminService: AdminService) {}
 
   @Get('overview')
-  @RequirePermissions('users.manage')
-  async overview() {
-    const [users, courses, organizations] = await Promise.all([
-      this.prisma.user.count(),
-      this.prisma.course.count(),
-      this.prisma.organization.count(),
-    ]);
-
-    return {
-      message: 'Admin overview',
-      metrics: {
-        users,
-        courses,
-        organizations,
-      },
-      note: 'Full dashboard widgets arrive in Phase 2',
-    };
+  @RequirePermissions('reports.read')
+  overview(@CurrentUser() user: JwtPayload, @Query('organizationId') organizationId?: string) {
+    return this.adminService.getDashboard(user, organizationId);
   }
 }
