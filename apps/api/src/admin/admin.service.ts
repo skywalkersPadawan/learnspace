@@ -93,7 +93,6 @@ export class AdminService {
       }),
     ]);
 
-    const totalEnrollmentCount = activeEnrollments + completedEnrollments;
     const completionRate =
       progressRows.length === 0
         ? 0

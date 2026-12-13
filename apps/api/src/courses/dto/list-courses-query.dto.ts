@@ -1,5 +1,4 @@
 import { CourseStatus } from '@prisma/client';
-import { Type } from 'class-transformer';
 import { Transform } from 'class-transformer';
 import { IsBoolean, IsEnum, IsIn, IsOptional, IsString, IsUUID } from 'class-validator';
 import { PaginationQueryDto } from '../../common/dto/pagination.dto';
