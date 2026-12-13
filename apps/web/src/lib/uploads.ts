@@ -27,3 +27,13 @@ export async function uploadFile(accessToken: string, file: File) {
     sizeBytes: number;
   }>;
 }
+
+export async function fetchFileDownloadUrl(accessToken: string, fileId: string) {
+  const { apiFetch } = await import('./api');
+  return apiFetch<{
+    url: string;
+    originalName: string;
+    mimeType: string;
+    expiresInSeconds: number;
+  }>(`/files/${fileId}/download-url`, { accessToken });
+}
