@@ -18,7 +18,9 @@ export default function InstructorDashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle>Assigned courses</CardTitle>
-            <CardDescription>Course builder and learner insights arrive in Phases 2–3.</CardDescription>
+            <CardDescription>
+              Course builder and learner insights arrive in Phases 2–3.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex h-40 items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground">

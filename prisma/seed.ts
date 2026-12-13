@@ -35,13 +35,7 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
     'reports.read',
     'settings.manage',
   ],
-  instructor: [
-    'courses.read',
-    'enrollments.read',
-    'grades.write',
-    'grades.read',
-    'reports.read',
-  ],
+  instructor: ['courses.read', 'enrollments.read', 'grades.write', 'grades.read', 'reports.read'],
   student: ['courses.read', 'learning.access', 'grades.read'],
 };
 
@@ -121,12 +115,7 @@ async function main() {
     null,
     ROLE_PERMISSIONS.instructor,
   );
-  const studentRole = await ensureRole(
-    'student',
-    'Student',
-    null,
-    ROLE_PERMISSIONS.student,
-  );
+  const studentRole = await ensureRole('student', 'Student', null, ROLE_PERMISSIONS.student);
 
   const passwordHash = await argon2.hash('Demo1234!');
 

@@ -75,8 +75,8 @@ export default function LoginPage() {
           {loading ? 'Signing in…' : 'Sign in'}
         </Button>
         <p className="text-xs text-muted-foreground">
-          Demo: admin@apex.local, instructor@apex.local, student@apex.local, super@learnspace.local — password{' '}
-          <span className="font-mono">Demo1234!</span>
+          Demo: admin@apex.local, instructor@apex.local, student@apex.local, super@learnspace.local
+          — password <span className="font-mono">Demo1234!</span>
         </p>
       </form>
     </AuthShell>

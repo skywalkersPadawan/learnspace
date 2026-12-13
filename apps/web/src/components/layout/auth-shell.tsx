@@ -27,7 +27,9 @@ export function AuthShell({
               Train teams with a platform that feels premium on day one.
             </h1>
           </div>
-          <p className="text-sm text-white/70">Phase 1 foundation — auth, roles, and dashboard shells.</p>
+          <p className="text-sm text-white/70">
+            Phase 1 foundation — auth, roles, and dashboard shells.
+          </p>
         </div>
         <div className="flex items-center justify-center px-6 py-12">
           <div className="w-full max-w-md space-y-8">

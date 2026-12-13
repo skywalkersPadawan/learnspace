@@ -42,8 +42,8 @@ export default function AdminDashboardPage() {
           <CardHeader>
             <CardTitle>Analytics preview</CardTitle>
             <CardDescription>
-              Charts and live metrics will connect to real aggregates in Phase 2. This shell keeps the layout and
-              navigation honest while data layers catch up.
+              Charts and live metrics will connect to real aggregates in Phase 2. This shell keeps
+              the layout and navigation honest while data layers catch up.
             </CardDescription>
           </CardHeader>
           <CardContent>

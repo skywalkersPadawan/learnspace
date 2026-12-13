@@ -46,7 +46,9 @@ function ResetPasswordForm() {
       }
     >
       {!token ? (
-        <p className="text-sm text-danger">Missing reset token. Request a new link from forgot password.</p>
+        <p className="text-sm text-danger">
+          Missing reset token. Request a new link from forgot password.
+        </p>
       ) : (
         <form onSubmit={onSubmit} className="space-y-4">
           <div className="space-y-2">

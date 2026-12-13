@@ -53,7 +53,9 @@ export class AuthService {
       },
     });
 
-    const studentRole = await this.prisma.role.findFirst({ where: { key: 'student', organizationId: null } });
+    const studentRole = await this.prisma.role.findFirst({
+      where: { key: 'student', organizationId: null },
+    });
     if (organizationId && studentRole) {
       await this.prisma.userRole.create({
         data: {
@@ -72,7 +74,9 @@ export class AuthService {
         expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24),
       },
     });
-    this.logger.log(`Email verification link (dev): ${this.config.get('WEB_URL')}/verify-email?token=${verifyRaw}`);
+    this.logger.log(
+      `Email verification link (dev): ${this.config.get('WEB_URL')}/verify-email?token=${verifyRaw}`,
+    );
 
     const profile = await this.buildAuthenticatedUser(user.id);
     const tokens = await this.issueTokens(profile);
@@ -229,8 +233,7 @@ export class AuthService {
         user.userRoles.flatMap((ur) => ur.role.rolePermissions.map((rp) => rp.permission.key)),
       ),
     ];
-    const primaryRole =
-      ROLE_PRIORITY.find((r) => roles.includes(r)) ?? roles[0] ?? 'student';
+    const primaryRole = ROLE_PRIORITY.find((r) => roles.includes(r)) ?? roles[0] ?? 'student';
 
     return {
       id: user.id,

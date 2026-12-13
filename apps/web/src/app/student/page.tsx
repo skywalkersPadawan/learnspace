@@ -19,7 +19,9 @@ export default function StudentDashboardPage() {
           <Card>
             <CardHeader>
               <CardTitle>Continue learning</CardTitle>
-              <CardDescription>Enrolled courses and the lesson player ship in Phase 3.</CardDescription>
+              <CardDescription>
+                Enrolled courses and the lesson player ship in Phase 3.
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="flex h-36 items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground">

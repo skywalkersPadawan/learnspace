@@ -41,7 +41,9 @@ export function AppSidebar({
               href={item.href}
               className={cn(
                 'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
-                active ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/5 hover:text-white',
+                active
+                  ? 'bg-white/10 text-white'
+                  : 'text-white/70 hover:bg-white/5 hover:text-white',
               )}
             >
               <Icon className="h-4 w-4" />
