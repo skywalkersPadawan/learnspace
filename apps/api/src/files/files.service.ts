@@ -138,9 +138,7 @@ export class FilesService {
     }
 
     const thumbnailOnly =
-      courses.length > 0 &&
-      lessons.length === 0 &&
-      courses.every((c) => courseIds.has(c.id));
+      courses.length > 0 && lessons.length === 0 && courses.every((c) => courseIds.has(c.id));
     return thumbnailOnly;
   }
 }

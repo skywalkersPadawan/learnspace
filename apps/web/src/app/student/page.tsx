@@ -86,7 +86,9 @@ export default function StudentDashboardPage() {
                         : 'Start a lesson from My learning.'}
                     </p>
                     <Button variant="outline" asChild>
-                      <Link href={data.enrolledCount === 0 ? '/student/browse' : '/student/learning'}>
+                      <Link
+                        href={data.enrolledCount === 0 ? '/student/browse' : '/student/learning'}
+                      >
                         {data.enrolledCount === 0 ? 'Browse courses' : 'My learning'}
                       </Link>
                     </Button>

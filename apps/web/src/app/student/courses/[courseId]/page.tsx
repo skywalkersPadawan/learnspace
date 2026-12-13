@@ -91,7 +91,9 @@ export default function StudentCourseDetailsPage({
                       {section.lessons.map((lesson) => (
                         <li key={lesson.id} className="rounded-lg border px-4 py-3 text-sm">
                           <span className="font-medium">{lesson.title}</span>
-                          <span className="ml-2 capitalize text-muted-foreground">{lesson.type}</span>
+                          <span className="ml-2 capitalize text-muted-foreground">
+                            {lesson.type}
+                          </span>
                         </li>
                       ))}
                     </ul>
@@ -139,7 +141,9 @@ export default function StudentCourseDetailsPage({
                 )}
                 <div className="text-sm">
                   <p className="font-medium">Objectives</p>
-                  <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{data.objectives}</p>
+                  <p className="mt-1 whitespace-pre-wrap text-muted-foreground">
+                    {data.objectives}
+                  </p>
                 </div>
                 <div className="text-sm">
                   <p className="font-medium">Prerequisites</p>

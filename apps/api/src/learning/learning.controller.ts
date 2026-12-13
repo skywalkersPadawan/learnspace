@@ -18,10 +18,7 @@ export class LearningController {
 
   @Get('dashboard')
   @RequirePermissions('learning.access')
-  dashboard(
-    @CurrentUser() user: JwtPayload,
-    @Query('organizationId') organizationId?: string,
-  ) {
+  dashboard(@CurrentUser() user: JwtPayload, @Query('organizationId') organizationId?: string) {
     return this.learningService.getDashboard(user, organizationId);
   }
 

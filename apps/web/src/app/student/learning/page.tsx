@@ -43,7 +43,9 @@ export default function MyLearningPage() {
           <Card>
             <CardHeader>
               <CardTitle>No enrollments yet</CardTitle>
-              <CardDescription>Find a published course and enroll to start learning.</CardDescription>
+              <CardDescription>
+                Find a published course and enroll to start learning.
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <Button asChild>

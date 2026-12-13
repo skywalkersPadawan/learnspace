@@ -52,7 +52,7 @@ export default function CoursePreviewPage({ params }: { params: Promise<{ course
     <RequireAuth allowedRoles={['org_admin', 'super_admin', 'instructor']}>
       <DashboardShell
         title="Course preview"
-        subtitle="Student-facing outline before Phase 3 player work"
+        subtitle="Student-facing outline — learners open the course player from the student portal"
         nav={adminNav}
         header={
           <Button variant="outline" asChild>

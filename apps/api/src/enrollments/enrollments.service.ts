@@ -8,10 +8,7 @@ import { CourseStatus, EnrollmentSource, EnrollmentStatus, Prisma } from '@prism
 import { JwtPayload } from '../auth/auth.types';
 import { paginationSkipTake } from '../common/dto/pagination.dto';
 import { resolveOrganizationId } from '../common/org.util';
-import {
-  createEnrollmentShell,
-  findBlockingEnrollment,
-} from '../learning/progress.util';
+import { createEnrollmentShell, findBlockingEnrollment } from '../learning/progress.util';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateEnrollmentDto } from './dto/create-enrollment.dto';
 import { ListEnrollmentsQueryDto } from './dto/list-enrollments-query.dto';
@@ -104,11 +101,7 @@ export class EnrollmentsService {
     return enrollment;
   }
 
-  async createManual(
-    user: JwtPayload,
-    dto: CreateEnrollmentDto,
-    organizationId?: string,
-  ) {
+  async createManual(user: JwtPayload, dto: CreateEnrollmentDto, organizationId?: string) {
     const orgId = resolveOrganizationId(user, organizationId);
     const course = await this.prisma.course.findFirst({
       where: { id: dto.courseId, organizationId: orgId },
@@ -170,7 +163,10 @@ export class EnrollmentsService {
       });
     }
 
-    if (dto.status === EnrollmentStatus.active && enrollment.status === EnrollmentStatus.withdrawn) {
+    if (
+      dto.status === EnrollmentStatus.active &&
+      enrollment.status === EnrollmentStatus.withdrawn
+    ) {
       const blocker = await findBlockingEnrollment(
         this.prisma,
         enrollment.courseId,

@@ -67,7 +67,11 @@ export default function BrowseCoursesPage() {
 
   return (
     <RequireAuth allowedRoles={['student', 'instructor', 'org_admin', 'super_admin']}>
-      <DashboardShell title="Browse courses" subtitle="Published catalog in your organization" nav={studentNav}>
+      <DashboardShell
+        title="Browse courses"
+        subtitle="Published catalog in your organization"
+        nav={studentNav}
+      >
         <div className="mb-6 max-w-md">
           <Input
             placeholder="Search courses…"
@@ -92,7 +96,8 @@ export default function BrowseCoursesPage() {
                   <CardContent className="mt-auto space-y-4">
                     <p className="text-xs text-muted-foreground">
                       {course.category?.name ?? 'Uncategorized'} · {course.difficulty} ·{' '}
-                      {formatDurationMinutes(course.durationMinutes)} · {course._count.lessons} lessons
+                      {formatDurationMinutes(course.durationMinutes)} · {course._count.lessons}{' '}
+                      lessons
                     </p>
                     <p className="text-xs text-muted-foreground">
                       Instructor: {course.instructor.firstName} {course.instructor.lastName}

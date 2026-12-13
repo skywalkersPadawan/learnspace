@@ -87,15 +87,13 @@ export default function LessonPlayerPage({
   const videoQuery = useQuery({
     queryKey: ['lesson-video', lessonQuery.data?.lesson.videoFileId],
     enabled: Boolean(accessToken && lessonQuery.data?.lesson.videoFileId),
-    queryFn: () =>
-      fetchFileDownloadUrl(accessToken!, lessonQuery.data!.lesson.videoFileId!),
+    queryFn: () => fetchFileDownloadUrl(accessToken!, lessonQuery.data!.lesson.videoFileId!),
   });
 
   const documentQuery = useQuery({
     queryKey: ['lesson-document', lessonQuery.data?.lesson.documentFileId],
     enabled: Boolean(accessToken && lessonQuery.data?.lesson.documentFileId),
-    queryFn: () =>
-      fetchFileDownloadUrl(accessToken!, lessonQuery.data!.lesson.documentFileId!),
+    queryFn: () => fetchFileDownloadUrl(accessToken!, lessonQuery.data!.lesson.documentFileId!),
   });
 
   const progressMutation = useMutation({

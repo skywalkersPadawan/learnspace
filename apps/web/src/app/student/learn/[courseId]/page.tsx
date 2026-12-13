@@ -36,8 +36,7 @@ export default function LearnCourseEntryPage({
   useEffect(() => {
     if (!data) return;
     const lessons = data.sections.flatMap((s) => s.lessons);
-    const next =
-      lessons.find((l) => !l.progress.completed) ?? lessons[0];
+    const next = lessons.find((l) => !l.progress.completed) ?? lessons[0];
     if (next) {
       router.replace(`/student/learn/${courseId}/lessons/${next.id}`);
     }

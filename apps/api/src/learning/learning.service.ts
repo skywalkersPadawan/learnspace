@@ -1,8 +1,4 @@
-import {
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { CourseStatus, EnrollmentStatus, Prisma } from '@prisma/client';
 import { JwtPayload } from '../auth/auth.types';
 import { paginationSkipTake } from '../common/dto/pagination.dto';
@@ -46,7 +42,9 @@ export class LearningService {
 
     const inProgress = enrollments.filter((e) => e.status === EnrollmentStatus.active);
     const continueCourse =
-      inProgress.find((e) => e.courseProgress && e.courseProgress.percent > 0 && e.courseProgress.percent < 100) ??
+      inProgress.find(
+        (e) => e.courseProgress && e.courseProgress.percent > 0 && e.courseProgress.percent < 100,
+      ) ??
       inProgress[0] ??
       null;
 
@@ -137,9 +135,7 @@ export class LearningService {
         const enrollment = enrollmentByCourse.get(course.id);
         return {
           ...course,
-          enrollment: enrollment
-            ? { id: enrollment.id, status: enrollment.status }
-            : null,
+          enrollment: enrollment ? { id: enrollment.id, status: enrollment.status } : null,
         };
       }),
       page: query.page ?? 1,
@@ -348,11 +344,7 @@ export class LearningService {
 
     const completed = dto.completed ?? false;
     const progressPercent =
-      dto.progressPercent !== undefined
-        ? dto.progressPercent
-        : completed
-          ? 100
-          : undefined;
+      dto.progressPercent !== undefined ? dto.progressPercent : completed ? 100 : undefined;
 
     const result = await this.prisma.$transaction(async (tx) => {
       const row = await tx.lessonProgress.upsert({
@@ -425,6 +417,10 @@ export class LearningService {
     });
     const done = new Set(completed.map((c) => c.lessonId));
     const next = lessons.find((l) => !done.has(l.id));
-    return next ? { id: next.id, title: next.title } : (lessons[0] ? { id: lessons[0].id, title: lessons[0].title } : null);
+    return next
+      ? { id: next.id, title: next.title }
+      : lessons[0]
+        ? { id: lessons[0].id, title: lessons[0].title }
+        : null;
   }
 }
