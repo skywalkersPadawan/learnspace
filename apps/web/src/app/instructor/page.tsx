@@ -47,9 +47,7 @@ export default function InstructorDashboardPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {isLoading ? (
-              <p className="text-sm text-muted-foreground">Loading courses…</p>
-            ) : null}
+            {isLoading ? <p className="text-sm text-muted-foreground">Loading courses…</p> : null}
             {(data?.items ?? []).map((course) => (
               <div
                 key={course.id}

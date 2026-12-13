@@ -2,10 +2,7 @@ import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { JwtPayload } from '../auth/auth.types';
 
 /** Resolves the tenant organization for org-scoped admin APIs. */
-export function resolveOrganizationId(
-  user: JwtPayload,
-  queryOrganizationId?: string,
-): string {
+export function resolveOrganizationId(user: JwtPayload, queryOrganizationId?: string): string {
   if (user.organizationId) {
     return user.organizationId;
   }

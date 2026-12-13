@@ -167,9 +167,7 @@ export function CourseForm({
           <select
             className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
             value={values.categoryId ?? ''}
-            onChange={(e) =>
-              setValues((v) => ({ ...v, categoryId: e.target.value || undefined }))
-            }
+            onChange={(e) => setValues((v) => ({ ...v, categoryId: e.target.value || undefined }))}
           >
             <option value="">Uncategorized</option>
             {(categories ?? []).map((category) => (
@@ -201,9 +199,7 @@ export function CourseForm({
             min={1}
             required
             value={values.durationMinutes}
-            onChange={(e) =>
-              setValues((v) => ({ ...v, durationMinutes: Number(e.target.value) }))
-            }
+            onChange={(e) => setValues((v) => ({ ...v, durationMinutes: Number(e.target.value) }))}
           />
         </Field>
       </div>

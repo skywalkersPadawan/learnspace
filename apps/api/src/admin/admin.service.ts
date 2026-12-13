@@ -97,9 +97,7 @@ export class AdminService {
     const completionRate =
       progressRows.length === 0
         ? 0
-        : Math.round(
-            progressRows.reduce((sum, row) => sum + row.percent, 0) / progressRows.length,
-          );
+        : Math.round(progressRows.reduce((sum, row) => sum + row.percent, 0) / progressRows.length);
 
     const enrollmentTrend = buildMonthlyTrend(enrollmentsForTrend.map((e) => e.enrolledAt));
 

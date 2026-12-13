@@ -67,7 +67,11 @@ export default function AdminDashboardPage() {
           {[
             ['Students', metrics?.students, 'Learners in this organization'],
             ['Courses', metrics?.publishedCourses, `${metrics?.courses ?? 0} total in catalog`],
-            ['Completion rate', metrics ? formatPercent(metrics.completionRate) : '—', 'Average course progress'],
+            [
+              'Completion rate',
+              metrics ? formatPercent(metrics.completionRate) : '—',
+              'Average course progress',
+            ],
             ['Pending reviews', metrics?.pendingAssignmentReviews, 'Assignments awaiting grades'],
           ].map(([title, value, hint]) => (
             <Card key={title as string}>
@@ -122,7 +126,9 @@ export default function AdminDashboardPage() {
                 </div>
               ))}
               {!isLoading && (data?.popularCourses.length ?? 0) === 0 ? (
-                <p className="text-sm text-muted-foreground">Publish a course to see demand here.</p>
+                <p className="text-sm text-muted-foreground">
+                  Publish a course to see demand here.
+                </p>
               ) : null}
             </CardContent>
           </Card>
@@ -136,7 +142,10 @@ export default function AdminDashboardPage() {
           <CardContent>
             <div className="divide-y rounded-lg border">
               {(data?.recentEnrollments ?? []).map((row) => (
-                <div key={row.id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+                <div
+                  key={row.id}
+                  className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
+                >
                   <div>
                     <p className="font-medium">
                       {row.student.firstName} {row.student.lastName}

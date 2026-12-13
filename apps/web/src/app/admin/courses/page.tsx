@@ -103,9 +103,7 @@ export default function AdminCoursesPage() {
           </CardContent>
         </Card>
 
-        {error ? (
-          <p className="text-sm text-destructive">Unable to load courses.</p>
-        ) : null}
+        {error ? <p className="text-sm text-destructive">Unable to load courses.</p> : null}
 
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {(data?.items ?? []).map((course) => (

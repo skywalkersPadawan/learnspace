@@ -1,8 +1,4 @@
-export function EnrollmentTrendChart({
-  points,
-}: {
-  points: { month: string; count: number }[];
-}) {
+export function EnrollmentTrendChart({ points }: { points: { month: string; count: number }[] }) {
   const max = Math.max(1, ...points.map((p) => p.count));
 
   return (

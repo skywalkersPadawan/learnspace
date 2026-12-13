@@ -62,9 +62,10 @@ export default function CourseBuilderPage({ params }: { params: Promise<{ course
 
   const selectedLesson = useMemo(() => {
     if (!data || !selection || selection.kind !== 'lesson') return null;
-    return data.sections
-      .flatMap((s) => s.lessons)
-      .find((lesson) => lesson.id === selection.lessonId) ?? null;
+    return (
+      data.sections.flatMap((s) => s.lessons).find((lesson) => lesson.id === selection.lessonId) ??
+      null
+    );
   }, [data, selection]);
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['course', courseId] });
@@ -220,10 +221,16 @@ export default function CourseBuilderPage({ params }: { params: Promise<{ course
                         {section.title}
                       </button>
                       <div className="flex gap-1">
-                        <IconButton label="Move section up" onClick={() => moveSection(section.id, -1)}>
+                        <IconButton
+                          label="Move section up"
+                          onClick={() => moveSection(section.id, -1)}
+                        >
                           <ArrowUp className="h-3.5 w-3.5" />
                         </IconButton>
-                        <IconButton label="Move section down" onClick={() => moveSection(section.id, 1)}>
+                        <IconButton
+                          label="Move section down"
+                          onClick={() => moveSection(section.id, 1)}
+                        >
                           <ArrowDown className="h-3.5 w-3.5" />
                         </IconButton>
                       </div>
@@ -369,9 +376,7 @@ function LessonEditor({
           <select
             className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
             value={draft.type}
-            onChange={(e) =>
-              setDraft((d) => ({ ...d, type: e.target.value as Lesson['type'] }))
-            }
+            onChange={(e) => setDraft((d) => ({ ...d, type: e.target.value as Lesson['type'] }))}
           >
             <option value="text">Text</option>
             <option value="video">Video</option>

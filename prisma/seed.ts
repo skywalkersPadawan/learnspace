@@ -274,7 +274,8 @@ async function main() {
             title: 'Developer toolchain overview',
             description: 'Editors, terminals, browsers, and package managers used in this track.',
             type: LessonType.external,
-            externalUrl: 'https://developer.mozilla.org/en-US/docs/Learn/Tools_and_testing/Understanding_client-side_tools',
+            externalUrl:
+              'https://developer.mozilla.org/en-US/docs/Learn/Tools_and_testing/Understanding_client-side_tools',
           },
         ],
       },

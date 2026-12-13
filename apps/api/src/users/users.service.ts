@@ -91,7 +91,9 @@ export class UsersService {
             orderBy: { enrolledAt: 'desc' },
             include: {
               course: { select: { id: true, title: true, status: true } },
-              courseProgress: { select: { percent: true, lessonsCompleted: true, lessonsTotal: true } },
+              courseProgress: {
+                select: { percent: true, lessonsCompleted: true, lessonsTotal: true },
+              },
             },
           })
         : Promise.resolve([]),
@@ -128,9 +130,7 @@ export class UsersService {
     };
   }
 
-  private toPersonSummary(
-    person: Prisma.UserGetPayload<{ select: typeof personSelect }>,
-  ) {
+  private toPersonSummary(person: Prisma.UserGetPayload<{ select: typeof personSelect }>) {
     const roles = person.userRoles.map((ur) => ({
       key: ur.role.key,
       name: ur.role.name,

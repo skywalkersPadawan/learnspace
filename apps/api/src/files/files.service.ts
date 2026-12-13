@@ -18,11 +18,7 @@ export class FilesService {
     private readonly storage: StorageService,
   ) {}
 
-  async uploadFile(
-    user: JwtPayload,
-    file: Express.Multer.File,
-    organizationId?: string,
-  ) {
+  async uploadFile(user: JwtPayload, file: Express.Multer.File, organizationId?: string) {
     const orgId = resolveOrganizationId(user, organizationId);
     if (!file) {
       throw new NotFoundException('File is required');
@@ -69,11 +65,7 @@ export class FilesService {
     };
   }
 
-  private async findAuthorizedFile(
-    user: JwtPayload,
-    fileId: string,
-    organizationId?: string,
-  ) {
+  private async findAuthorizedFile(user: JwtPayload, fileId: string, organizationId?: string) {
     const orgId = resolveOrganizationId(user, organizationId);
     const file = await this.prisma.uploadedFile.findFirst({
       where: { id: fileId, organizationId: orgId },

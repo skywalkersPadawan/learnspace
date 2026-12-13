@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { CourseStatus, Prisma } from '@prisma/client';
 import { JwtPayload } from '../auth/auth.types';
 import { paginationSkipTake } from '../common/dto/pagination.dto';
@@ -47,11 +43,7 @@ export class CoursesService {
     });
   }
 
-  async createCategory(
-    user: JwtPayload,
-    dto: CreateCategoryDto,
-    organizationId?: string,
-  ) {
+  async createCategory(user: JwtPayload, dto: CreateCategoryDto, organizationId?: string) {
     const orgId = resolveOrganizationId(user, organizationId);
     const slug = await uniqueSlug(dto.name, async (candidate) =>
       Boolean(
@@ -109,11 +101,7 @@ export class CoursesService {
     };
   }
 
-  async createCourse(
-    user: JwtPayload,
-    dto: CreateCourseDto,
-    organizationId?: string,
-  ) {
+  async createCourse(user: JwtPayload, dto: CreateCourseDto, organizationId?: string) {
     const orgId = resolveOrganizationId(user, organizationId);
     await this.assertInstructorInOrg(orgId, dto.instructorId);
     if (dto.categoryId) {

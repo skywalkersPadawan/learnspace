@@ -53,11 +53,7 @@ export class StorageService implements OnModuleInit {
     return `orgs/${organizationId}/${randomUUID()}-${safeName}`;
   }
 
-  async uploadObject(params: {
-    key: string;
-    body: Buffer;
-    mimeType: string;
-  }) {
+  async uploadObject(params: { key: string; body: Buffer; mimeType: string }) {
     await this.client.send(
       new PutObjectCommand({
         Bucket: this.bucket,
