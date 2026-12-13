@@ -52,6 +52,26 @@ export class LearningController {
     return this.learningService.selfEnroll(user, courseId, organizationId);
   }
 
+  @Get('courses/:courseId/assessments')
+  @RequirePermissions('learning.access')
+  courseAssessments(
+    @CurrentUser() user: JwtPayload,
+    @Param('courseId') courseId: string,
+    @Query('organizationId') organizationId?: string,
+  ) {
+    return this.learningService.listCourseAssessments(user, courseId, organizationId);
+  }
+
+  @Get('courses/:courseId/assignments')
+  @RequirePermissions('learning.access')
+  courseAssignments(
+    @CurrentUser() user: JwtPayload,
+    @Param('courseId') courseId: string,
+    @Query('organizationId') organizationId?: string,
+  ) {
+    return this.learningService.listCourseAssignments(user, courseId, organizationId);
+  }
+
   @Get('courses/:courseId/player')
   @RequirePermissions('learning.access')
   playerOutline(

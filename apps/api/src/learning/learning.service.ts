@@ -207,6 +207,77 @@ export class LearningService {
     return this.enrollmentsService.selfEnroll(user, courseId, organizationId);
   }
 
+  async listCourseAssessments(user: JwtPayload, courseId: string, organizationId?: string) {
+    await this.requireActiveEnrollment(user, courseId, organizationId);
+    const assessments = await this.prisma.assessment.findMany({
+      where: { courseId, status: 'published' },
+      orderBy: { title: 'asc' },
+      select: {
+        id: true,
+        title: true,
+        dueAt: true,
+        maxAttempts: true,
+        passingScorePercent: true,
+      },
+    });
+    const attempts = await this.prisma.assessmentAttempt.findMany({
+      where: { studentId: user.sub, assessmentId: { in: assessments.map((a) => a.id) } },
+      select: {
+        assessmentId: true,
+        attemptNumber: true,
+        status: true,
+        scorePercent: true,
+        passed: true,
+      },
+    });
+    const attemptsByAssessment = new Map<string, typeof attempts>();
+    for (const row of attempts) {
+      const list = attemptsByAssessment.get(row.assessmentId) ?? [];
+      list.push(row);
+      attemptsByAssessment.set(row.assessmentId, list);
+    }
+    return assessments.map((a) => ({
+      ...a,
+      attempts: attemptsByAssessment.get(a.id) ?? [],
+    }));
+  }
+
+  async listCourseAssignments(user: JwtPayload, courseId: string, organizationId?: string) {
+    await this.requireActiveEnrollment(user, courseId, organizationId);
+    const assignments = await this.prisma.assignment.findMany({
+      where: { courseId, status: 'published' },
+      orderBy: { title: 'asc' },
+      select: {
+        id: true,
+        title: true,
+        dueAt: true,
+        maxSubmissions: true,
+        allowResubmit: true,
+      },
+    });
+    const submissions = await this.prisma.assignmentSubmission.findMany({
+      where: { studentId: user.sub, assignmentId: { in: assignments.map((a) => a.id) } },
+      select: {
+        assignmentId: true,
+        status: true,
+        isLate: true,
+        submittedAt: true,
+        grade: { select: { score: true } },
+      },
+      orderBy: { submittedAt: 'desc' },
+    });
+    const subsByAssignment = new Map<string, (typeof submissions)[number][]>();
+    for (const row of submissions) {
+      const list = subsByAssignment.get(row.assignmentId) ?? [];
+      list.push(row);
+      subsByAssignment.set(row.assignmentId, list);
+    }
+    return assignments.map((a) => ({
+      ...a,
+      submissions: subsByAssignment.get(a.id) ?? [],
+    }));
+  }
+
   async getPlayerOutline(user: JwtPayload, courseId: string, organizationId?: string) {
     const enrollment = await this.requireActiveEnrollment(user, courseId, organizationId);
     const course = await this.prisma.course.findFirst({

@@ -3,6 +3,7 @@ import {
   CourseStatus,
   LessonType,
   PrismaClient,
+  QuestionType,
   UserStatus,
 } from '@prisma/client';
 import * as argon2 from 'argon2';
@@ -409,6 +410,97 @@ async function main() {
           lessonsTotal,
           lessonsCompleted: 0,
           percent: 0,
+        },
+      });
+    }
+
+    const jsSection = await prisma.courseSection.findFirst({
+      where: { courseId: course.id, title: 'JavaScript' },
+    });
+    const jsLesson = jsSection
+      ? await prisma.lesson.findFirst({
+          where: { sectionId: jsSection.id, title: 'Language essentials' },
+        })
+      : null;
+
+    let checkpointQuiz = await prisma.assessment.findFirst({
+      where: { courseId: course.id, title: 'JavaScript checkpoint quiz' },
+    });
+    if (!checkpointQuiz) {
+      checkpointQuiz = await prisma.assessment.create({
+        data: {
+          organizationId: demoOrg.id,
+          courseId: course.id,
+          lessonId: jsLesson?.id,
+          title: 'JavaScript checkpoint quiz',
+          instructions:
+            'Answer every question. Objective items grade immediately; short answers are reviewed by your instructor.',
+          passingScorePercent: 70,
+          maxAttempts: 2,
+          shuffleQuestions: true,
+          status: 'published',
+        },
+      });
+
+      const q1 = await prisma.question.create({
+        data: {
+          assessmentId: checkpointQuiz.id,
+          type: QuestionType.single_choice,
+          prompt: 'Which keyword declares a block-scoped variable?',
+          position: 0,
+          points: 10,
+        },
+      });
+      await prisma.questionOption.createMany({
+        data: [
+          { questionId: q1.id, label: 'var', isCorrect: false, position: 0 },
+          { questionId: q1.id, label: 'let', isCorrect: true, position: 1 },
+          { questionId: q1.id, label: 'function', isCorrect: false, position: 2 },
+        ],
+      });
+
+      const q2 = await prisma.question.create({
+        data: {
+          assessmentId: checkpointQuiz.id,
+          type: QuestionType.true_false,
+          prompt: 'JavaScript is a statically typed language.',
+          position: 1,
+          points: 10,
+        },
+      });
+      await prisma.questionOption.createMany({
+        data: [
+          { questionId: q2.id, label: 'True', isCorrect: false, position: 0 },
+          { questionId: q2.id, label: 'False', isCorrect: true, position: 1 },
+        ],
+      });
+
+      await prisma.question.create({
+        data: {
+          assessmentId: checkpointQuiz.id,
+          type: QuestionType.short_answer,
+          prompt: 'In one sentence, what does async/await help you express?',
+          position: 2,
+          points: 10,
+        },
+      });
+    }
+
+    let moduleAssignment = await prisma.assignment.findFirst({
+      where: { courseId: course.id, title: 'API helper reflection' },
+    });
+    if (!moduleAssignment) {
+      moduleAssignment = await prisma.assignment.create({
+        data: {
+          organizationId: demoOrg.id,
+          courseId: course.id,
+          lessonId: jsLesson?.id,
+          title: 'API helper reflection',
+          instructions:
+            'Upload a short PDF or text export describing how you would structure a fetch helper with loading and error UI states.',
+          allowResubmit: false,
+          maxSubmissions: 1,
+          status: 'published',
         },
       });
     }

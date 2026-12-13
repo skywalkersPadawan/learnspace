@@ -119,6 +119,29 @@ export class FilesService {
     });
     for (const l of lessons) courseIds.add(l.courseId);
 
+    const assignmentAttachments = await this.prisma.assignmentAttachment.findMany({
+      where: { fileId },
+      select: { assignment: { select: { courseId: true, organizationId: true } } },
+    });
+    for (const row of assignmentAttachments) {
+      if (row.assignment.organizationId === orgId) {
+        courseIds.add(row.assignment.courseId);
+      }
+    }
+
+    const submissionFiles = await this.prisma.submissionFile.findMany({
+      where: {
+        fileId,
+        submission: { studentId, assignment: { organizationId: orgId } },
+      },
+      select: {
+        submission: { select: { studentId: true, assignment: { select: { courseId: true } } } },
+      },
+    });
+    for (const row of submissionFiles) {
+      courseIds.add(row.submission.assignment.courseId);
+    }
+
     if (courseIds.size === 0) {
       return false;
     }
