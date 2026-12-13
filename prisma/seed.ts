@@ -376,8 +376,12 @@ async function main() {
 
     const enrollmentExists = await prisma.enrollment.findFirst({
       where: { courseId: course.id, studentId: studentUser.id },
+      include: { courseProgress: true },
     });
     if (!enrollmentExists) {
+      const lessonsTotal = await prisma.lesson.count({
+        where: { courseId: course.id, visibility: 'visible' },
+      });
       await prisma.enrollment.create({
         data: {
           organizationId: demoOrg.id,
@@ -386,6 +390,25 @@ async function main() {
           status: 'active',
           source: 'manual',
           enrolledAt: new Date(),
+          courseProgress: {
+            create: {
+              lessonsTotal,
+              lessonsCompleted: 0,
+              percent: 0,
+            },
+          },
+        },
+      });
+    } else if (!enrollmentExists.courseProgress) {
+      const lessonsTotal = await prisma.lesson.count({
+        where: { courseId: course.id, visibility: 'visible' },
+      });
+      await prisma.courseProgress.create({
+        data: {
+          enrollmentId: enrollmentExists.id,
+          lessonsTotal,
+          lessonsCompleted: 0,
+          percent: 0,
         },
       });
     }

@@ -4,6 +4,7 @@ import {
   NotFoundException,
   PayloadTooLargeException,
 } from '@nestjs/common';
+import { CourseStatus, EnrollmentStatus } from '@prisma/client';
 import { JwtPayload } from '../auth/auth.types';
 import { resolveOrganizationId } from '../common/org.util';
 import { PrismaService } from '../prisma/prisma.service';
@@ -78,10 +79,66 @@ export class FilesService {
       user.permissions.includes('courses.manage') || user.permissions.includes('users.manage');
     const isOwner = file.uploadedBy === user.sub;
 
-    if (!canManage && !isOwner) {
-      throw new ForbiddenException('You cannot access this file');
+    if (canManage || isOwner) {
+      return file;
     }
 
-    return file;
+    if (user.permissions.includes('learning.access')) {
+      const allowed = await this.canAccessViaEnrollment(user.sub, orgId, fileId);
+      if (allowed) {
+        return file;
+      }
+    }
+
+    throw new ForbiddenException('You cannot access this file');
+  }
+
+  private async canAccessViaEnrollment(studentId: string, orgId: string, fileId: string) {
+    const courseIds = new Set<string>();
+
+    const courses = await this.prisma.course.findMany({
+      where: {
+        organizationId: orgId,
+        status: CourseStatus.published,
+        OR: [{ thumbnailFileId: fileId }],
+      },
+      select: { id: true },
+    });
+    for (const c of courses) courseIds.add(c.id);
+
+    const lessons = await this.prisma.lesson.findMany({
+      where: {
+        OR: [
+          { videoFileId: fileId },
+          { documentFileId: fileId },
+          { resources: { some: { fileId } } },
+        ],
+        course: { organizationId: orgId },
+      },
+      select: { courseId: true },
+    });
+    for (const l of lessons) courseIds.add(l.courseId);
+
+    if (courseIds.size === 0) {
+      return false;
+    }
+
+    const enrollment = await this.prisma.enrollment.findFirst({
+      where: {
+        studentId,
+        organizationId: orgId,
+        courseId: { in: [...courseIds] },
+        status: { in: [EnrollmentStatus.active, EnrollmentStatus.completed] },
+        accessGranted: true,
+      },
+    });
+
+    if (enrollment) {
+      return true;
+    }
+
+    const thumbnailOnly =
+      courses.length > 0 && lessons.length === 0 && courses.every((c) => courseIds.has(c.id));
+    return thumbnailOnly;
   }
 }
