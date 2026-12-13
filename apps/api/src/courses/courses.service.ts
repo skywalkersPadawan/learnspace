@@ -31,9 +31,22 @@ const courseListSelect = {
   _count: { select: { enrollments: true, lessons: true } },
 } satisfies Prisma.CourseSelect;
 
+const catalogLessonSelect = {
+  id: true,
+  title: true,
+  description: true,
+  type: true,
+  visibility: true,
+  position: true,
+} satisfies Prisma.LessonSelect;
+
 @Injectable()
 export class CoursesService {
   constructor(private readonly prisma: PrismaService) {}
+
+  private canManageCourses(user: JwtPayload) {
+    return user.permissions.includes('courses.manage');
+  }
 
   async listCategories(user: JwtPayload, organizationId?: string) {
     const orgId = resolveOrganizationId(user, organizationId);
@@ -62,8 +75,12 @@ export class CoursesService {
     const { skip, take } = paginationSkipTake(query.page, query.pageSize);
 
     const where: Prisma.CourseWhereInput = { organizationId: orgId };
-    if (query.status) {
-      where.status = query.status;
+    if (this.canManageCourses(user)) {
+      if (query.status) {
+        where.status = query.status;
+      }
+    } else {
+      where.status = CourseStatus.published;
     }
     if (query.categoryId) {
       where.categoryId = query.categoryId;
@@ -138,8 +155,13 @@ export class CoursesService {
 
   async getCourse(user: JwtPayload, courseId: string, organizationId?: string) {
     const orgId = resolveOrganizationId(user, organizationId);
+    const canManage = this.canManageCourses(user);
     const course = await this.prisma.course.findFirst({
-      where: { id: courseId, organizationId: orgId },
+      where: {
+        id: courseId,
+        organizationId: orgId,
+        ...(canManage ? {} : { status: CourseStatus.published }),
+      },
       include: {
         category: true,
         instructor: {
@@ -148,9 +170,9 @@ export class CoursesService {
         sections: {
           orderBy: { position: 'asc' },
           include: {
-            lessons: {
-              orderBy: { position: 'asc' },
-            },
+            lessons: canManage
+              ? { orderBy: { position: 'asc' } }
+              : { orderBy: { position: 'asc' }, select: catalogLessonSelect },
           },
         },
       },
