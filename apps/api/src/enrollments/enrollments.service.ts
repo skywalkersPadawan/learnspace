@@ -9,6 +9,7 @@ import { JwtPayload } from '../auth/auth.types';
 import { paginationSkipTake } from '../common/dto/pagination.dto';
 import { resolveOrganizationId } from '../common/org.util';
 import { createEnrollmentShell, findBlockingEnrollment } from '../learning/progress.util';
+import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateEnrollmentDto } from './dto/create-enrollment.dto';
 import { ListEnrollmentsQueryDto } from './dto/list-enrollments-query.dto';
@@ -46,7 +47,10 @@ const enrollmentSelect = {
 
 @Injectable()
 export class EnrollmentsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   async list(user: JwtPayload, query: ListEnrollmentsQueryDto, organizationId?: string) {
     const orgId = resolveOrganizationId(user, organizationId);
@@ -125,12 +129,23 @@ export class EnrollmentsService {
       if (existing) {
         throw new ConflictException('Student already has an active or completed enrollment');
       }
-      return createEnrollmentShell(tx, {
+      const created = await createEnrollmentShell(tx, {
         organizationId: orgId,
         courseId: dto.courseId,
         studentId: dto.studentId,
         source: EnrollmentSource.manual,
       });
+      return created;
+    }).then(async (created) => {
+      await this.audit.log({
+        organizationId: orgId,
+        actorId: user.sub,
+        action: 'enrollment.created',
+        entityType: 'enrollment',
+        entityId: created.id,
+        metadata: { courseId: dto.courseId, studentId: dto.studentId },
+      });
+      return created;
     });
   }
 
@@ -177,7 +192,7 @@ export class EnrollmentsService {
       }
     }
 
-    return this.prisma.enrollment.update({
+    const updated = await this.prisma.enrollment.update({
       where: { id: enrollmentId },
       data: {
         ...(dto.status !== undefined ? { status: dto.status } : {}),
@@ -185,6 +200,17 @@ export class EnrollmentsService {
       },
       select: enrollmentSelect,
     });
+
+    await this.audit.log({
+      organizationId: orgId,
+      actorId: user.sub,
+      action: 'enrollment.updated',
+      entityType: 'enrollment',
+      entityId: enrollmentId,
+      metadata: { status: dto.status, accessGranted: dto.accessGranted },
+    });
+
+    return updated;
   }
 
   async selfEnroll(user: JwtPayload, courseId: string, organizationId?: string) {

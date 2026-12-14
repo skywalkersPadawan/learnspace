@@ -9,6 +9,7 @@ import { JwtPayload } from '../auth/auth.types';
 import { requireActiveEnrollment } from '../common/enrollment.util';
 import { paginationSkipTake } from '../common/dto/pagination.dto';
 import { resolveOrganizationId } from '../common/org.util';
+import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { computeAttemptScore, gradeObjectiveAnswer, shuffleArray } from './assessment-grading.util';
 import { CreateAssessmentDto } from './dto/create-assessment.dto';
@@ -31,7 +32,10 @@ const assessmentAdminInclude = {
 
 @Injectable()
 export class AssessmentsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   async listAdmin(user: JwtPayload, query: ListAssessmentsQueryDto, organizationId?: string) {
     const orgId = resolveOrganizationId(user, organizationId);
@@ -605,6 +609,15 @@ export class AssessmentsService {
         passed: pendingShort ? null : scorePercent >= refreshed.assessment.passingScorePercent,
         gradedAt: pendingShort ? null : now,
       },
+    });
+
+    await this.audit.log({
+      organizationId: attempt.assessment.organizationId,
+      actorId: user.sub,
+      action: 'grade.assessment.short_answer',
+      entityType: 'assessment_attempt',
+      entityId: attemptId,
+      metadata: { questionId: dto.questionId, pointsAwarded: dto.pointsAwarded },
     });
 
     return this.getAttemptForGrader(user, attemptId, organizationId);

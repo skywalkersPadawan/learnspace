@@ -11,6 +11,13 @@ import { EnrollmentsModule } from './enrollments/enrollments.module';
 import { LearningModule } from './learning/learning.module';
 import { AssessmentsModule } from './assessments/assessments.module';
 import { AssignmentsModule } from './assignments/assignments.module';
+import { AnnouncementsModule } from './announcements/announcements.module';
+import { AuditModule } from './audit/audit.module';
+import { CertificatesModule } from './certificates/certificates.module';
+import { NotificationsModule } from './notifications/notifications.module';
+import { QueuesModule } from './queues/queues.module';
+import { ReportsModule } from './reports/reports.module';
+import { SettingsModule } from './settings/settings.module';
 
 @Module({
   imports: [
@@ -29,6 +36,13 @@ import { AssignmentsModule } from './assignments/assignments.module';
     LearningModule,
     AssessmentsModule,
     AssignmentsModule,
+    QueuesModule,
+    AuditModule,
+    CertificatesModule,
+    AnnouncementsModule,
+    NotificationsModule,
+    ReportsModule,
+    SettingsModule,
   ],
 })
 export class AppModule {}

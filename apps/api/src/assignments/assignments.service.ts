@@ -9,6 +9,7 @@ import { JwtPayload } from '../auth/auth.types';
 import { requireActiveEnrollment } from '../common/enrollment.util';
 import { paginationSkipTake } from '../common/dto/pagination.dto';
 import { resolveOrganizationId } from '../common/org.util';
+import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateAssignmentDto } from './dto/create-assignment.dto';
 import { GradeSubmissionDto } from './dto/grade-submission.dto';
@@ -25,7 +26,10 @@ const assignmentAdminInclude = {
 
 @Injectable()
 export class AssignmentsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   async listAdmin(user: JwtPayload, query: ListAssignmentsQueryDto, organizationId?: string) {
     const orgId = resolveOrganizationId(user, organizationId);
@@ -295,7 +299,7 @@ export class AssignmentsService {
     dto: GradeSubmissionDto,
     organizationId?: string,
   ) {
-    await this.getSubmission(user, submissionId, organizationId);
+    const submissionForAudit = await this.getSubmission(user, submissionId, organizationId);
     const now = new Date();
 
     await this.prisma.$transaction(async (tx) => {
@@ -319,6 +323,15 @@ export class AssignmentsService {
         where: { id: submissionId },
         data: { status: SubmissionStatus.graded },
       });
+    });
+
+    await this.audit.log({
+      organizationId: submissionForAudit.assignment.organizationId,
+      actorId: user.sub,
+      action: 'grade.assignment.submission',
+      entityType: 'assignment_submission',
+      entityId: submissionId,
+      metadata: { score: dto.score },
     });
 
     return this.getSubmission(user, submissionId, organizationId);
