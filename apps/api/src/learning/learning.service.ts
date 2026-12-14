@@ -4,6 +4,7 @@ import { JwtPayload } from '../auth/auth.types';
 import { paginationSkipTake } from '../common/dto/pagination.dto';
 import { resolveOrganizationId } from '../common/org.util';
 import { EnrollmentsService } from '../enrollments/enrollments.service';
+import { CertificatesService } from '../certificates/certificates.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateLessonProgressDto } from './dto/update-lesson-progress.dto';
 import { recomputeCourseProgress } from './progress.util';
@@ -13,6 +14,7 @@ export class LearningService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly enrollmentsService: EnrollmentsService,
+    private readonly certificatesService: CertificatesService,
   ) {}
 
   async getDashboard(user: JwtPayload, organizationId?: string) {
@@ -448,10 +450,17 @@ export class LearningService {
       });
 
       const courseProgress = await recomputeCourseProgress(tx, enrollment.id, lesson.courseId);
-      return { lessonProgress: row, courseProgress };
+      return { lessonProgress: row, courseProgress, enrollmentId: enrollment.id };
     });
 
-    return result;
+    if (result.courseProgress.completed) {
+      await this.certificatesService.queueForCompletedEnrollment(result.enrollmentId);
+    }
+
+    return {
+      lessonProgress: result.lessonProgress,
+      courseProgress: result.courseProgress,
+    };
   }
 
   private async requireActiveEnrollment(

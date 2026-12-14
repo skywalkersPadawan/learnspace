@@ -506,6 +506,23 @@ async function main() {
     }
   }
 
+  const existingTemplate = await prisma.certificateTemplate.findFirst({
+    where: { organizationId: demoOrg.id, isDefault: true },
+  });
+  if (!existingTemplate) {
+    await prisma.certificateTemplate.create({
+      data: {
+        organizationId: demoOrg.id,
+        name: 'Default completion certificate',
+        isDefault: true,
+        layout: {
+          signatureLine: 'Apex Training Institute',
+          accentColor: '#2563eb',
+        },
+      },
+    });
+  }
+
   console.log('Seed complete. Demo password for all users: Demo1234!');
 }
 

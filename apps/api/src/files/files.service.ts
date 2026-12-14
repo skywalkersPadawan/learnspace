@@ -129,6 +129,18 @@ export class FilesService {
       }
     }
 
+    const certificate = await this.prisma.certificate.findFirst({
+      where: {
+        fileId,
+        enrollment: { studentId },
+        organizationId: orgId,
+        status: 'issued',
+      },
+    });
+    if (certificate) {
+      return true;
+    }
+
     const submissionFiles = await this.prisma.submissionFile.findMany({
       where: {
         fileId,
