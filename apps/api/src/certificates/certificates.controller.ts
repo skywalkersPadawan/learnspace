@@ -39,12 +39,7 @@ export class CertificatesController {
     @Query() query: PaginationQueryDto,
     @Query('organizationId') organizationId?: string,
   ) {
-    return this.certificatesService.listIssued(
-      user,
-      organizationId,
-      query.page,
-      query.pageSize,
-    );
+    return this.certificatesService.listIssued(user, organizationId, query.page, query.pageSize);
   }
 
   @Post('certificates/:certificateId/retry')

@@ -14,10 +14,7 @@ import {
   announcementPublishQueueName,
   processAnnouncementPublish,
 } from './processors/announcement-publish';
-import {
-  certificatePdfQueueName,
-  processCertificatePdf,
-} from './processors/certificate-pdf';
+import { certificatePdfQueueName, processCertificatePdf } from './processors/certificate-pdf';
 import { emailQueueName, processEmail } from './processors/email';
 import {
   notificationFanoutQueueName,

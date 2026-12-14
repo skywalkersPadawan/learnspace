@@ -38,7 +38,10 @@ async function renderCertificatePdf(data: {
   });
 }
 
-export async function processCertificatePdf(job: Job<CertificatePdfJob>, emailQueue: Queue<EmailJob>) {
+export async function processCertificatePdf(
+  job: Job<CertificatePdfJob>,
+  emailQueue: Queue<EmailJob>,
+) {
   const certificate = await prisma.certificate.findUnique({
     where: { id: job.data.certificateId },
     include: {

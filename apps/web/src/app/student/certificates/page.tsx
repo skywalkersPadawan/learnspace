@@ -45,7 +45,11 @@ export default function StudentCertificatesPage() {
 
   return (
     <RequireAuth allowedRoles={['student']}>
-      <DashboardShell title="Certificates" subtitle="Download completed course credentials" nav={studentNav}>
+      <DashboardShell
+        title="Certificates"
+        subtitle="Download completed course credentials"
+        nav={studentNav}
+      >
         <Card>
           <CardHeader>
             <CardTitle>Your certificates</CardTitle>

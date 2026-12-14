@@ -34,11 +34,7 @@ export class SettingsService {
     return organization;
   }
 
-  async updateOrganization(
-    user: JwtPayload,
-    dto: UpdateOrganizationDto,
-    organizationId?: string,
-  ) {
+  async updateOrganization(user: JwtPayload, dto: UpdateOrganizationDto, organizationId?: string) {
     const orgId = resolveOrganizationId(user, organizationId);
     if (dto.logoFileId) {
       const file = await this.prisma.uploadedFile.findFirst({
@@ -53,9 +49,7 @@ export class SettingsService {
       where: { id: orgId },
       data: {
         ...(dto.name !== undefined ? { name: dto.name } : {}),
-        ...(dto.settings !== undefined
-          ? { settings: dto.settings as Prisma.InputJsonValue }
-          : {}),
+        ...(dto.settings !== undefined ? { settings: dto.settings as Prisma.InputJsonValue } : {}),
         ...(dto.logoFileId !== undefined ? { logoFileId: dto.logoFileId } : {}),
       },
       select: {

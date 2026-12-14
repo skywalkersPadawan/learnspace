@@ -71,9 +71,7 @@ function rowsToCsv(rows: Record<string, unknown>[]) {
   const headers = Object.keys(rows[0]);
   const lines = [
     headers.join(','),
-    ...rows.map((row) =>
-      headers.map((h) => JSON.stringify(row[h] ?? '')).join(','),
-    ),
+    ...rows.map((row) => headers.map((h) => JSON.stringify(row[h] ?? '')).join(',')),
   ];
   return lines.join('\n');
 }

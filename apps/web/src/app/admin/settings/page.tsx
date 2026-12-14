@@ -143,7 +143,9 @@ export default function AdminSettingsPage() {
         <Card className="mt-6">
           <CardHeader>
             <CardTitle>Audit log</CardTitle>
-            <CardDescription>Sensitive enrollment, grading, certificate, and settings events</CardDescription>
+            <CardDescription>
+              Sensitive enrollment, grading, certificate, and settings events
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
             {auditQuery.data?.items.map((row) => (

@@ -124,29 +124,31 @@ export class EnrollmentsService {
       throw new NotFoundException('Student not found in this organization');
     }
 
-    return this.prisma.$transaction(async (tx) => {
-      const existing = await findBlockingEnrollment(tx, dto.courseId, dto.studentId);
-      if (existing) {
-        throw new ConflictException('Student already has an active or completed enrollment');
-      }
-      const created = await createEnrollmentShell(tx, {
-        organizationId: orgId,
-        courseId: dto.courseId,
-        studentId: dto.studentId,
-        source: EnrollmentSource.manual,
+    return this.prisma
+      .$transaction(async (tx) => {
+        const existing = await findBlockingEnrollment(tx, dto.courseId, dto.studentId);
+        if (existing) {
+          throw new ConflictException('Student already has an active or completed enrollment');
+        }
+        const created = await createEnrollmentShell(tx, {
+          organizationId: orgId,
+          courseId: dto.courseId,
+          studentId: dto.studentId,
+          source: EnrollmentSource.manual,
+        });
+        return created;
+      })
+      .then(async (created) => {
+        await this.audit.log({
+          organizationId: orgId,
+          actorId: user.sub,
+          action: 'enrollment.created',
+          entityType: 'enrollment',
+          entityId: created.id,
+          metadata: { courseId: dto.courseId, studentId: dto.studentId },
+        });
+        return created;
       });
-      return created;
-    }).then(async (created) => {
-      await this.audit.log({
-        organizationId: orgId,
-        actorId: user.sub,
-        action: 'enrollment.created',
-        entityType: 'enrollment',
-        entityId: created.id,
-        metadata: { courseId: dto.courseId, studentId: dto.studentId },
-      });
-      return created;
-    });
   }
 
   async update(

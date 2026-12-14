@@ -78,10 +78,7 @@ export default function StudentNotificationsPage() {
           <CardContent className="space-y-3">
             {isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
             {data?.items.map((n) => (
-              <div
-                key={n.id}
-                className={`rounded-lg border p-3 ${n.readAt ? 'opacity-70' : ''}`}
-              >
+              <div key={n.id} className={`rounded-lg border p-3 ${n.readAt ? 'opacity-70' : ''}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="font-medium">{n.title}</p>

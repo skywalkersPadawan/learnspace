@@ -46,7 +46,11 @@ export class ReportsService {
     return { total, active, completed };
   }
 
-  async certificateSummary(user: JwtPayload, query: ReportFiltersQueryDto, organizationId?: string) {
+  async certificateSummary(
+    user: JwtPayload,
+    query: ReportFiltersQueryDto,
+    organizationId?: string,
+  ) {
     const orgId = resolveOrganizationId(user, organizationId);
     const { from, to } = this.dateRange(query);
     const where: Prisma.CertificateWhereInput = {

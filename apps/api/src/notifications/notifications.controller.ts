@@ -20,10 +20,7 @@ export class NotificationsController {
   }
 
   @Patch('preferences')
-  updatePreference(
-    @CurrentUser() user: JwtPayload,
-    @Body() dto: UpdateNotificationPreferenceDto,
-  ) {
+  updatePreference(@CurrentUser() user: JwtPayload, @Body() dto: UpdateNotificationPreferenceDto) {
     return this.notificationsService.upsertPreference(user, dto);
   }
 
