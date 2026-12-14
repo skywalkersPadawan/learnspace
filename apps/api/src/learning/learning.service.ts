@@ -457,8 +457,10 @@ export class LearningService {
       await this.certificatesService.queueForCompletedEnrollment(result.enrollmentId);
     }
 
-    const { enrollmentId: _enrollmentId, ...response } = result;
-    return response;
+    return {
+      lessonProgress: result.lessonProgress,
+      courseProgress: result.courseProgress,
+    };
   }
 
   private async requireActiveEnrollment(
