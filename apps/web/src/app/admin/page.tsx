@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { adminNav } from '@/lib/admin-nav';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/components/providers/auth-provider';
+import { QueryError, QueryLoading } from '@/components/feedback/query-states';
 import { formatDate, formatNumber, formatPercent } from '@/lib/format';
 
 type DashboardResponse = {
@@ -37,7 +38,7 @@ type DashboardResponse = {
 export default function AdminDashboardPage() {
   const { accessToken } = useAuth();
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['admin-overview'],
     enabled: Boolean(accessToken),
     queryFn: () =>
@@ -56,12 +57,15 @@ export default function AdminDashboardPage() {
         nav={adminNav}
       >
         {error ? (
-          <Card>
-            <CardContent className="py-8 text-sm text-destructive">
-              Could not load dashboard metrics. Confirm the API is running and try again.
-            </CardContent>
-          </Card>
+          <div className="mb-6">
+            <QueryError
+              message="Could not load dashboard metrics. Confirm the API is running."
+              onRetry={() => void refetch()}
+            />
+          </div>
         ) : null}
+
+        {isLoading && !data ? <QueryLoading label="Loading admin dashboard" /> : null}
 
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
           {[

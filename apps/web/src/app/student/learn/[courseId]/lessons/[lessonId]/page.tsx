@@ -13,6 +13,7 @@ import { useAuth } from '@/components/providers/auth-provider';
 import { apiFetch } from '@/lib/api';
 import { formatPercent } from '@/lib/format';
 import { fetchFileDownloadUrl } from '@/lib/uploads';
+import { QueryError, QueryLoading } from '@/components/feedback/query-states';
 import { studentNav } from '@/lib/student-nav';
 
 type LessonResponse = {
@@ -161,15 +162,28 @@ export default function LessonPlayerPage({
           </div>
         }
       >
+        {lessonQuery.isError ? (
+          <QueryError
+            message="Could not load this lesson."
+            onRetry={() => void lessonQuery.refetch()}
+          />
+        ) : null}
+
         {lessonQuery.isLoading || !lessonData ? (
-          <p className="text-sm text-muted-foreground">Loading lesson…</p>
+          <QueryLoading label="Loading lesson" />
         ) : (
-          <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-            <Card className="h-fit lg:sticky lg:top-6">
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,280px)_1fr] lg:gap-6">
+            <Card className="order-2 h-fit lg:order-1 lg:sticky lg:top-6">
               <CardHeader className="pb-2">
                 <CardTitle className="text-base">Course content</CardTitle>
               </CardHeader>
-              <CardContent className="max-h-[70vh] space-y-4 overflow-y-auto text-sm">
+              <CardContent className="max-h-48 space-y-4 overflow-y-auto text-sm lg:max-h-[70vh]">
+                {outlineQuery.isLoading ? (
+                  <p className="text-muted-foreground">Loading outline…</p>
+                ) : null}
+                {outlineQuery.isError ? (
+                  <p className="text-destructive">Could not load course outline.</p>
+                ) : null}
                 {outlineQuery.data?.sections.map((section) => (
                   <div key={section.id}>
                     <p className="mb-2 font-medium text-muted-foreground">{section.title}</p>
@@ -200,9 +214,9 @@ export default function LessonPlayerPage({
               </CardContent>
             </Card>
 
-            <div className="space-y-6">
+            <div className="order-1 space-y-6 lg:order-2">
               <div>
-                <h2 className="text-2xl font-semibold">{lessonData.lesson.title}</h2>
+                <h2 className="text-xl font-semibold sm:text-2xl">{lessonData.lesson.title}</h2>
                 <p className="mt-2 text-muted-foreground">{lessonData.lesson.description}</p>
               </div>
 
