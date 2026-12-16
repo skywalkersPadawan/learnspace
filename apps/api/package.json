@@ -7,7 +7,7 @@
     "dev": "nest start --watch",
     "start": "node dist/main.js",
     "lint": "eslint \"{src,test}/**/*.ts\" --max-warnings 0",
-    "test": "jest --passWithNoTests"
+    "test": "jest --config jest.config.js"
   },
   "dependencies": {
     "@learnspace/shared": "*",

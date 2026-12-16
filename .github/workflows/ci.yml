@@ -30,6 +30,14 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Test API
+        run: npm run test
+        env:
+          DATABASE_URL: postgresql://learnspace:learnspace@localhost:5432/learnspace?schema=public
+          JWT_ACCESS_SECRET: ci-access-secret-minimum-32-characters-long
+          JWT_REFRESH_SECRET: ci-refresh-secret-minimum-32-characters-long
+          AUTH_TOKEN_SECRET: ci-auth-token-secret-minimum-32-characters
+
       - name: Build
         run: npm run build
         env:

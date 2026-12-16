@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { RateLimit } from '../common/rate-limit/rate-limit.decorator';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
@@ -17,11 +18,13 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
+  @RateLimit({ limit: 10, windowMs: 60_000, bucket: 'auth:register' })
   register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);
   }
 
   @Post('login')
+  @RateLimit({ limit: 20, windowMs: 60_000, bucket: 'auth:login' })
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
   }
@@ -32,6 +35,7 @@ export class AuthController {
   }
 
   @Post('forgot-password')
+  @RateLimit({ limit: 10, windowMs: 60_000, bucket: 'auth:forgot-password' })
   forgotPassword(@Body() dto: ForgotPasswordDto) {
     return this.authService.forgotPassword(dto.email);
   }

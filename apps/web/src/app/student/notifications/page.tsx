@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/components/providers/auth-provider';
 import { apiFetch } from '@/lib/api';
 import { studentNav } from '@/lib/student-nav';
+import { QueryEmpty, QueryError, QueryLoading } from '@/components/feedback/query-states';
 import { formatDate } from '@/lib/format';
 
 type NotificationList = {
@@ -27,7 +28,7 @@ export default function StudentNotificationsPage() {
   const { accessToken } = useAuth();
   const queryClient = useQueryClient();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['notifications'],
     enabled: Boolean(accessToken),
     queryFn: () =>
@@ -76,7 +77,10 @@ export default function StudentNotificationsPage() {
             <CardTitle>Inbox</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            {isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
+            {isLoading ? <QueryLoading label="Loading notifications" /> : null}
+            {isError ? (
+              <QueryError message="Could not load notifications." onRetry={() => void refetch()} />
+            ) : null}
             {data?.items.map((n) => (
               <div key={n.id} className={`rounded-lg border p-3 ${n.readAt ? 'opacity-70' : ''}`}>
                 <div className="flex items-start justify-between gap-2">
@@ -95,9 +99,9 @@ export default function StudentNotificationsPage() {
                 </div>
               </div>
             ))}
-            {data?.items.length === 0 && (
-              <p className="text-sm text-muted-foreground">No notifications yet.</p>
-            )}
+            {data?.items.length === 0 && !isLoading && !isError ? (
+              <QueryEmpty message="No notifications yet." />
+            ) : null}
           </CardContent>
         </Card>
       </DashboardShell>

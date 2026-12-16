@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useAuth } from '@/components/providers/auth-provider';
 import { apiFetch } from '@/lib/api';
 import { formatPercent } from '@/lib/format';
+import { QueryError, QueryLoading } from '@/components/feedback/query-states';
 import { studentNav } from '@/lib/student-nav';
 
 type DashboardResponse = {
@@ -32,7 +33,7 @@ type DashboardResponse = {
 export default function StudentDashboardPage() {
   const { accessToken } = useAuth();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['learning-dashboard'],
     enabled: Boolean(accessToken),
     queryFn: () =>
@@ -44,8 +45,11 @@ export default function StudentDashboardPage() {
   return (
     <RequireAuth allowedRoles={['student', 'instructor', 'org_admin', 'super_admin']}>
       <DashboardShell title="Student portal" subtitle="Your learning journey" nav={studentNav}>
+        {isError ? (
+          <QueryError message="Could not load your dashboard." onRetry={() => void refetch()} />
+        ) : null}
         {isLoading || !data ? (
-          <p className="text-sm text-muted-foreground">Loading dashboard…</p>
+          <QueryLoading label="Loading dashboard" />
         ) : (
           <div className="grid gap-6 lg:grid-cols-2">
             <Card>

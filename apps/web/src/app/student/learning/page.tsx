@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useAuth } from '@/components/providers/auth-provider';
 import { apiFetch } from '@/lib/api';
 import { formatDate, formatPercent } from '@/lib/format';
+import { QueryError, QueryLoading } from '@/components/feedback/query-states';
 import { studentNav } from '@/lib/student-nav';
 
 type DashboardResponse = {
@@ -25,7 +26,7 @@ type DashboardResponse = {
 export default function MyLearningPage() {
   const { accessToken } = useAuth();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['learning-dashboard'],
     enabled: Boolean(accessToken),
     queryFn: () =>
@@ -37,8 +38,11 @@ export default function MyLearningPage() {
   return (
     <RequireAuth allowedRoles={['student', 'instructor', 'org_admin', 'super_admin']}>
       <DashboardShell title="My learning" subtitle="Courses you are enrolled in" nav={studentNav}>
+        {isError ? (
+          <QueryError message="Could not load enrollments." onRetry={() => void refetch()} />
+        ) : null}
         {isLoading || !data ? (
-          <p className="text-sm text-muted-foreground">Loading courses…</p>
+          <QueryLoading label="Loading courses" />
         ) : data.enrollments.length === 0 ? (
           <Card>
             <CardHeader>

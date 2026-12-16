@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/components/providers/auth-provider';
 import { adminNav } from '@/lib/admin-nav';
+import { QueryError, QueryLoading } from '@/components/feedback/query-states';
 import { apiFetch } from '@/lib/api';
 
 type Summary = Record<string, number>;
@@ -107,7 +108,13 @@ export default function AdminReportsPage() {
               <CardTitle>Enrollments</CardTitle>
             </CardHeader>
             <CardContent className="text-sm">
-              {enrollmentSummary.isLoading && <p className="text-muted-foreground">Loading…</p>}
+              {enrollmentSummary.isLoading ? <QueryLoading label="Loading enrollments" /> : null}
+              {enrollmentSummary.isError ? (
+                <QueryError
+                  message="Could not load enrollment summary."
+                  onRetry={() => void enrollmentSummary.refetch()}
+                />
+              ) : null}
               {enrollmentSummary.data && (
                 <ul className="space-y-1">
                   <li>Total: {enrollmentSummary.data.total}</li>
@@ -122,7 +129,13 @@ export default function AdminReportsPage() {
               <CardTitle>Certificates issued</CardTitle>
             </CardHeader>
             <CardContent className="text-sm">
-              {certificateSummary.isLoading && <p className="text-muted-foreground">Loading…</p>}
+              {certificateSummary.isLoading ? <QueryLoading label="Loading certificates" /> : null}
+              {certificateSummary.isError ? (
+                <QueryError
+                  message="Could not load certificate summary."
+                  onRetry={() => void certificateSummary.refetch()}
+                />
+              ) : null}
               {certificateSummary.data && <p>Issued: {certificateSummary.data.issued}</p>}
             </CardContent>
           </Card>
@@ -143,6 +156,11 @@ export default function AdminReportsPage() {
             <Button variant="outline" onClick={() => exportMutation.mutate('pdf')}>
               PDF
             </Button>
+            {exportMutation.isError ? (
+              <p className="w-full text-sm text-destructive">
+                Export could not be queued. Confirm the worker and Redis are running.
+              </p>
+            ) : null}
             {message && <p className="w-full text-sm text-muted-foreground">{message}</p>}
           </CardContent>
         </Card>

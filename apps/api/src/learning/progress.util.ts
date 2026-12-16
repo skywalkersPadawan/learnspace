@@ -3,6 +3,15 @@ import { PrismaService } from '../prisma/prisma.service';
 
 type Db = PrismaService | Prisma.TransactionClient;
 
+export function computeCourseProgressPercent(lessonsTotal: number, lessonsCompleted: number) {
+  if (lessonsTotal <= 0) {
+    return { percent: 0, completed: false };
+  }
+  const percent = Math.round((lessonsCompleted / lessonsTotal) * 100);
+  const completed = lessonsCompleted >= lessonsTotal;
+  return { percent, completed };
+}
+
 export async function countVisibleLessons(db: Db, courseId: string) {
   return db.lesson.count({
     where: { courseId, visibility: 'visible' },
@@ -33,8 +42,10 @@ export async function recomputeCourseProgress(
     },
   });
 
-  const percent = lessonsTotal === 0 ? 0 : Math.round((lessonsCompleted / lessonsTotal) * 100);
-  const isComplete = lessonsTotal > 0 && lessonsCompleted >= lessonsTotal;
+  const { percent, completed: isComplete } = computeCourseProgressPercent(
+    lessonsTotal,
+    lessonsCompleted,
+  );
   const completedAt = isComplete ? new Date() : null;
 
   await db.courseProgress.upsert({
