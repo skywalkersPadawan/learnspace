@@ -17,6 +17,7 @@ import { CreateQuestionDto } from './dto/create-question.dto';
 import { GradeShortAnswerDto } from './dto/grade-short-answer.dto';
 import { ListAssessmentsQueryDto } from './dto/list-assessments-query.dto';
 import { SubmitAttemptDto } from './dto/submit-attempt.dto';
+import { summarizeStudentAttempts } from './attempt-summary.util';
 import { UpdateAssessmentDto } from './dto/update-assessment.dto';
 import { UpdateQuestionDto } from './dto/update-question.dto';
 
@@ -290,8 +291,7 @@ export class AssessmentsService {
       },
     });
 
-    const inProgress = attempts.find((a) => a.status === AttemptStatus.in_progress);
-    const completedCount = attempts.filter((a) => a.status !== AttemptStatus.in_progress).length;
+    const attemptSummary = summarizeStudentAttempts(attempts, assessment.maxAttempts);
 
     return {
       assessment: {
@@ -309,11 +309,11 @@ export class AssessmentsService {
       },
       course: assessment.course,
       attempts,
-      inProgressAttemptId: inProgress?.id ?? null,
-      attemptsRemaining: Math.max(0, assessment.maxAttempts - completedCount),
+      inProgressAttemptId: attemptSummary.inProgressAttemptId,
+      attemptsRemaining: attemptSummary.attemptsRemaining,
       canStartNew:
-        !inProgress &&
-        completedCount < assessment.maxAttempts &&
+        !attemptSummary.hasInProgress &&
+        attemptSummary.completedCount < assessment.maxAttempts &&
         this.assertAssessmentSchedule(assessment, 'start', true),
     };
   }

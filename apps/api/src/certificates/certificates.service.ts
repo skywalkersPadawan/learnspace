@@ -129,6 +129,13 @@ export class CertificatesService {
       where: { enrollmentId },
     });
     if (existing) {
+      if (existing.status === CertificateStatus.failed) {
+        await this.prisma.certificate.update({
+          where: { id: existing.id },
+          data: { status: CertificateStatus.queued },
+        });
+        await this.queues.enqueueCertificatePdf({ certificateId: existing.id });
+      }
       return existing;
     }
 
@@ -164,6 +171,29 @@ export class CertificatesService {
     });
 
     return certificate;
+  }
+
+  async retryStudentCertificate(user: JwtPayload, certificateId: string, organizationId?: string) {
+    const orgId = resolveOrganizationId(user, organizationId);
+    const certificate = await this.prisma.certificate.findFirst({
+      where: { id: certificateId, organizationId: orgId, studentId: user.sub },
+    });
+    if (!certificate) {
+      throw new NotFoundException('Certificate not found');
+    }
+    if (certificate.status === CertificateStatus.issued) {
+      throw new ConflictException('Certificate is already issued');
+    }
+    if (certificate.status === CertificateStatus.queued) {
+      return { ok: true, status: certificate.status };
+    }
+
+    await this.prisma.certificate.update({
+      where: { id: certificateId },
+      data: { status: CertificateStatus.queued },
+    });
+    await this.queues.enqueueCertificatePdf({ certificateId });
+    return { ok: true, status: CertificateStatus.queued };
   }
 
   async retryCertificate(user: JwtPayload, certificateId: string, organizationId?: string) {

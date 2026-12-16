@@ -58,6 +58,16 @@ export class CertificatesController {
     return this.certificatesService.listForStudent(user, organizationId);
   }
 
+  @Post('student/certificates/:certificateId/retry')
+  @RequirePermissions('learning.access')
+  retryMine(
+    @CurrentUser() user: JwtPayload,
+    @Param('certificateId') certificateId: string,
+    @Query('organizationId') organizationId?: string,
+  ) {
+    return this.certificatesService.retryStudentCertificate(user, certificateId, organizationId);
+  }
+
   @Get('student/certificates/:certificateId')
   @RequirePermissions('learning.access')
   getMine(
