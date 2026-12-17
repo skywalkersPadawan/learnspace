@@ -108,6 +108,19 @@ With API, web, and worker running:
 3. Sign in as `admin@apex.local` → admin area; as `student@apex.local` → student area.
 4. As a student, admin-only API routes should return **403** (e.g. admin overview).
 
+## End-to-end tests (Playwright)
+
+Golden-path browser tests live under `e2e/`. They start the API and web dev servers, run `prisma migrate deploy` and `db:seed` (unless `PLAYWRIGHT_SKIP_DB_PREP=1`), then exercise sign-in and role smoke flows.
+
+**Prerequisites:** Docker with Postgres and Redis (`docker compose up -d`), same JWT secrets as API tests below.
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+CI runs these in a separate **e2e** job with service containers for Postgres and Redis.
+
 ## Scripts
 
 | Command                     | Purpose                                        |
@@ -118,6 +131,8 @@ With API, web, and worker running:
 | `npm run build`             | Build shared package and all workspaces        |
 | `npm run lint`              | Lint all workspaces                            |
 | `npm run test`              | API unit tests (Jest)                          |
+| `npm run test:e2e`          | Playwright golden-path E2E (needs Docker)      |
+| `npm run test:e2e:ui`       | Playwright UI mode                             |
 | `npm run format:check`      | Prettier check                                 |
 | `npm run format`            | Prettier write                                 |
 | `npm run db:migrate`        | Prisma migrate (development)                   |
@@ -138,7 +153,7 @@ With API, web, and worker running:
 
 ## Stack
 
-Next.js (App Router), NestJS, PostgreSQL, Prisma, Redis, BullMQ, MinIO (S3-compatible), Docker Compose, GitHub Actions (format, lint, test, build on PRs and pushes to `main`).
+Next.js (App Router), NestJS, PostgreSQL, Prisma, Redis, BullMQ, MinIO (S3-compatible), Docker Compose, Playwright (post-product E2E), GitHub Actions (format, lint, test, build, and E2E on PRs and pushes to `main`).
 
 ## Contributing
 
