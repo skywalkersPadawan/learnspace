@@ -29,6 +29,8 @@ const webEnv: Record<string, string> = {
   NEXT_PUBLIC_API_URL: 'http://localhost:4000/api/v1',
 };
 
+const isCi = Boolean(process.env.CI);
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
@@ -49,17 +51,17 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'npm run dev:api',
+      command: isCi ? 'npm run start --workspace=@learnspace/api' : 'npm run dev:api',
       url: 'http://127.0.0.1:4000/api/v1/health',
-      reuseExistingServer: !process.env.CI,
-      timeout: 180_000,
+      reuseExistingServer: !isCi,
+      timeout: isCi ? 120_000 : 180_000,
       env: { ...process.env, ...apiEnv } as Record<string, string>,
     },
     {
-      command: 'npm run dev:web',
+      command: isCi ? 'npm run start:e2e --workspace=@learnspace/web' : 'npm run dev:web',
       url: 'http://127.0.0.1:3001/login',
-      reuseExistingServer: !process.env.CI,
-      timeout: 180_000,
+      reuseExistingServer: !isCi,
+      timeout: isCi ? 120_000 : 180_000,
       env: { ...process.env, ...webEnv } as Record<string, string>,
     },
   ],
